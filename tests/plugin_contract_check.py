@@ -9,6 +9,7 @@ Uses Hermes's TestHost tool dispatcher and an in-memory store.
 from __future__ import annotations
 
 import importlib.util
+import os
 import sys
 from pathlib import Path
 
