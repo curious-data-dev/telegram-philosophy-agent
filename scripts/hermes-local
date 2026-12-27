@@ -1,0 +1,15 @@
+#!/bin/sh
+# Project-local Hermes launcher: always uses this project's dedicated HERMES_HOME.
+set -eu
+ROOT="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
+RUNTIME="${PHILOSOPHY_RUNTIME:-$ROOT/runtime}"
+export HERMES_HOME="${PHILOSOPHY_HERMES_HOME:-$RUNTIME/hermes-home}"
+CHECKOUT="${PHILOSOPHY_HERMES_CHECKOUT:-$RUNTIME/hermes-agent}"
+if [ -x "$CHECKOUT/.hermes/bin/hermes" ]; then
+  exec "$CHECKOUT/.hermes/bin/hermes" "$@"
+fi
+if command -v hermes >/dev/null 2>&1; then
+  exec hermes "$@"
+fi
+echo "Hermes is not installed. Run scripts/install_hermes.sh first." >&2
+exit 1

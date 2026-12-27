@@ -1,0 +1,50 @@
+[Unit]
+Description=Hermes Philosophy Advisor (Telegram)
+Documentation=file:///opt/hermes-philosophy/docs/VPS_DEPLOYMENT.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=hermes-philosophy
+Group=hermes-philosophy
+WorkingDirectory=/opt/hermes-philosophy
+EnvironmentFile=/etc/default/hermes-philosophy
+Environment=HOME=/srv/hermes-philosophy
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/hermes-philosophy/scripts/hermes-local gateway run
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=90
+KillMode=mixed
+UMask=0077
+
+# Hardening: no privileges, read-only system, no home directories, write only
+# where the service needs it. The gateway makes outbound HTTPS connections only
+# and does not listen on any port (no dashboard/webapp).
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/hermes-philosophy /opt/hermes-philosophy/runtime
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

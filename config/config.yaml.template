@@ -1,0 +1,102 @@
+# Philosophy Advisor — Hermes configuration template.
+# Copied to runtime/hermes-home/config.yaml by scripts/setup_local.py.
+# Secrets (API keys, bot token, Drive folder ID, key-file path) live in .env, never here.
+
+_config_version: 61
+
+# All timestamps use IST.
+timezone: "Asia/Kolkata"
+
+# --- Model -----------------------------------------------------------------
+# DeepSeek direct API. The API key is DEEPSEEK_API_KEY in .env.
+model:
+  provider: "deepseek"
+  default: "deepseek-flash"
+
+agent:
+  # High reasoning effort for grounded coaching.
+  reasoning_effort: "high"
+  # Generous cap for multi-step tool use; prevents runaway loops.
+  max_turns: 12
+  gateway_timeout: 1800
+  # Defense in depth: the only durable memory allowed is the philosophy library.
+  disabled_toolsets: [memory]
+
+# --- Lockdown: only the philosophy connector on every surface ---------------
+platform_toolsets:
+  cli: [philosophy]
+  telegram: [philosophy]
+  cron: [philosophy]
+
+# Only our audited general plugin is enabled. Bundled provider/platform plugins
+# cannot contribute tools because platform_toolsets lists only philosophy.
+plugins:
+  enabled:
+    - philosophy
+  disabled: []
+  isolation: in_process
+  auto_update_check_hours: 0
+  auto_apply: false
+
+mcp_servers: {}
+
+# --- No Hermes memory outside the philosophy library ------------------------
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+  provider: ""
+  nudge_interval: 0
+
+# No automatic post-turn memory/skill review or skill curator writes.
+auxiliary:
+  background_review:
+    enabled: false
+
+curator:
+  enabled: false
+
+# --- No agent-owned scheduling (no check-ins in v1) -------------------------
+cron:
+  proactive: false
+  catch_up_missed: false
+  allow_agent_scheduling: false
+  preflight: true
+
+# --- Telegram access control ------------------------------------------------
+# Non-allowlisted users are silently ignored. The allowlist itself
+# (TELEGRAM_ALLOWED_USERS) and bot token live in .env.
+unauthorized_dm_behavior: "ignore"
+platforms:
+  telegram:
+    extra:
+      unauthorized_dm_behavior: "ignore"
+      drop_pending_on_cold_boot: false
+
+# Keep Telegram replies clean: final answer only, no tool breadcrumbs.
+display:
+  platforms:
+    telegram:
+      tool_progress: "off"
+      show_reasoning: false
+      interim_assistant_messages: false
+      long_running_notifications: false
+      cleanup_progress: true
+
+# --- No dashboard / web UI in v1 -------------------------------------------
+webapp:
+  enabled: false
+  host: "127.0.0.1"
+  port: 9120
+
+# Do not offer first-message profile building; the rulebook owns the persona.
+onboarding:
+  profile_build: "off"
+
+# No passive update checks during the trial; updates are manual and pinned.
+updates:
+  check: false
+  pre_update_backup: "quick"
+
+# Keep the deprecated dashboard disabled; never bound or published.
+dashboard:
+  public_url: ""

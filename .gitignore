@@ -1,0 +1,30 @@
+# Runtime state, secrets, Hermes install, logs — never commit
+runtime/
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+secrets/
+state.db
+state.db-*
+auth.json
+*.log
+logs/
+
+# Credentials (service-account JSON, OAuth client JSON, etc.)
+*service-account*.json
+*credentials*.json
+*client_secret*.json
+google-key*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS noise
+.DS_Store
+._*

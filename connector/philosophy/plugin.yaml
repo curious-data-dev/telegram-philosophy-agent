@@ -1,0 +1,25 @@
+name: philosophy
+version: 0.1.0
+description: >-
+  Read-only Philosophy Library connector. Reads markdown documents from one
+  owner-configured Google Drive folder through a service account. Exposes a
+  library-level read operation only — never arbitrary folders, files, or Google APIs.
+author: curious-data-dev
+kind: standalone
+manifest_version: 2
+python_dependencies:
+  - google-api-python-client>=2.100,<3
+  - google-auth>=2.23,<3
+requires_env:
+  - name: PHILOSOPHY_DRIVE_FOLDER_ID
+    description: "Google Drive folder ID of the Philosophy Library (not secret, but operator-set)."
+    secret: false
+  - name: PHILOSOPHY_SERVICE_ACCOUNT_FILE
+    description: "Absolute path to the Google service-account JSON key file."
+    secret: false
+tags:
+  - philosophy
+  - google-drive
+  - coaching
+provides_tools:
+  - read_philosophy_library
