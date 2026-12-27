@@ -9,7 +9,6 @@ Uses Hermes's TestHost tool dispatcher and an in-memory store.
 from __future__ import annotations
 
 import importlib.util
-import os
 import sys
 from pathlib import Path
 
@@ -76,11 +75,13 @@ def main() -> int:
 
     key = ("folder-123456", "/tmp/unused-key.json")
     module._services[key] = PhilosophyLibraryService(store)
-    os.environ["PHILOSOPHY_DRIVE_FOLDER_ID"] = key[0]
-    os.environ["PHILOSOPHY_SERVICE_ACCOUNT_FILE"] = key[1]
+    secrets = {
+        "PHILOSOPHY_DRIVE_FOLDER_ID": key[0],
+        "PHILOSOPHY_SERVICE_ACCOUNT_FILE": key[1],
+    }
     session_id = "test-session"
 
-    with TestHost(module.plugin, services=FakeServices(session_id=session_id)) as host:
+    with TestHost(module.plugin, services=FakeServices(session_id=session_id, secrets=secrets)) as host:
         result = host.call_tool("read_philosophy_library", {})
         assert isinstance(result, dict) and result["ok"], result
         assert result["count"] == 1, result
@@ -105,9 +106,9 @@ def main() -> int:
         crashed = host.call_tool("read_philosophy_library", {})
         assert isinstance(crashed, ToolError) and "Unexpected philosophy library error" in crashed.message, crashed
 
-        # Missing env config becomes a clear ToolError.
-        os.environ.pop("PHILOSOPHY_DRIVE_FOLDER_ID", None)
-        missing = host.call_tool("read_philosophy_library", {})
+    # Missing profile secret becomes a clear ToolError.
+    with TestHost(module.plugin, services=FakeServices(session_id=session_id, secrets={})) as host_missing:
+        missing = host_missing.call_tool("read_philosophy_library", {})
         assert isinstance(missing, ToolError) and "PHILOSOPHY_DRIVE_FOLDER_ID is not set" in missing.message, missing
 
     print("Plugin contract check passed: 1 tool, library formatting, error handling.")

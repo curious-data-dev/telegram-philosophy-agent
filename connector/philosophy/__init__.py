@@ -8,7 +8,6 @@ cannot supply folders, files, or Google API parameters.
 from __future__ import annotations
 
 import logging
-import os
 import threading
 
 from hermes_sdk import Plugin, ToolCall, ToolError, ToolParams
@@ -24,9 +23,23 @@ _services: dict[tuple[str, str], PhilosophyLibraryService] = {}
 _services_lock = threading.Lock()
 
 
-def _service() -> PhilosophyLibraryService:
-    folder_id = os.environ.get("PHILOSOPHY_DRIVE_FOLDER_ID", "").strip()
-    key_file = os.environ.get("PHILOSOPHY_SERVICE_ACCOUNT_FILE", "").strip()
+def _secret(ctx: ToolCall, name: str) -> str:
+    """Read a declared secret from the active profile's secret scope.
+
+    Under Hermes's multiplexed gateway, ``os.environ`` holds the launch
+    profile's variables only; the SDK's per-profile secret scope is the
+    supported way for a plugin to read its own profile's .env values.
+    """
+    try:
+        value = ctx.services.secrets.get(name)
+    except Exception:  # noqa: BLE001 - no services bound (unit tests/tools)
+        value = None
+    return str(value or "").strip()
+
+
+def _service(ctx: ToolCall) -> PhilosophyLibraryService:
+    folder_id = _secret(ctx, "PHILOSOPHY_DRIVE_FOLDER_ID")
+    key_file = _secret(ctx, "PHILOSOPHY_SERVICE_ACCOUNT_FILE")
     if not folder_id:
         raise PhilosophyError(
             "PHILOSOPHY_DRIVE_FOLDER_ID is not set for the philosophy connector. "
@@ -50,10 +63,10 @@ def _service() -> PhilosophyLibraryService:
         return service
 
 
-def _invoke(operation):
+def _invoke(ctx: ToolCall, operation):
     """Run one library operation, returning ToolError for expected failures."""
     try:
-        return operation(_service())
+        return operation(_service(ctx))
     except PhilosophyError as exc:
         return ToolError(str(exc))
     except Exception as exc:  # noqa: BLE001 - never leak internals to the model
@@ -80,4 +93,4 @@ def read_philosophy_library(ctx: ToolCall, params: ReadLibraryParams) -> object:
     philosophy notes and your only source of truth. Cite the document title and section you
     use; never invent a philosophy, script, or quote that is not in the returned text.
     """
-    return _invoke(lambda service: service.read_library())
+    return _invoke(ctx, lambda service: service.read_library())
