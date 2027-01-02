@@ -203,6 +203,11 @@ def check_local_files() -> None:
                 "runtime config.yaml",
                 "restricted toolsets or memory disable flags not found; re-run setup_local.py",
             )
+        approvals_ok = "approvals:\n  destructive_slash_confirm: false" in text
+        if approvals_ok:
+            record("PASS", "destructive slash confirmations", "disabled for /new, /reset, /clear and /undo")
+        else:
+            record("WARN", "destructive slash confirmations", "missing approvals.destructive_slash_confirm=false; re-run setup_local.py")
     if not soul_target.is_file():
         record("FAIL", "runtime SOUL.md", "missing; run scripts/setup_local.py")
     else:

@@ -100,3 +100,7 @@ updates:
 # Keep the deprecated dashboard disabled; never bound or published.
 dashboard:
   public_url: ""
+
+# Skip confirmation prompts for destructive session commands (/new, /reset, /clear, /undo).
+approvals:
+  destructive_slash_confirm: false
